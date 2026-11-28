@@ -1,5 +1,10 @@
 # Meio Alts
 
+## 1.2.1
+
+- Fixed: an alt last seen on a clock ahead of this one showed rested XP as "+-124%"
+- Settings names no longer cut off with "..."
+
 ## 1.2.0
 
 - Click a column heading to sort by it: gold, rested XP, level, last seen and the rest.

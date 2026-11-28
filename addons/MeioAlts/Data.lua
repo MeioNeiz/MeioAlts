@@ -135,7 +135,8 @@ function A.RestedNow(c)
     if c.resting then rate = perHour end
   else
     rate = perHour * (c.resting and 1 or REST_OUTSIDE)
-    rested = rested + rate * (time() - (c.seen or time())) / 3600
+    -- seen can be ahead of this clock (another realm's, a copied SavedVariables): never negative
+    rested = rested + rate * math.max(0, time() - (c.seen or time())) / 3600
   end
   rested = math.min(rested, cap)
   local hoursToFull = rate > 0 and (cap - rested) / rate or nil
