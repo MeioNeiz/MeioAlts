@@ -1,10 +1,10 @@
 # Meio Alts
 
-Levelling alts for Legacy points? See who is fully rested, what each holds in gold and who has
-mail, in one list beside the Esc menu.
+Levelling alts for Legacy points? See whose rested XP is full, what each holds in gold and who
+has mail, in one list beside the Esc menu.
 
 For WoW Forever: counts the Well Rested Legacy talent and shows each alt's unspent Legacy
-points. A light Altoholic alternative.
+points. Does one job: your alts at a glance. A light Altoholic alternative.
 
 ![The Esc game menu: before, the menu alone; with Meio Alts, a list beside it of six
 characters with level, XP and rested bars, gold, mail and zone, and the mouse on Elowen:
@@ -37,7 +37,7 @@ characters with their levels](docs/mail.png)
 Lighter than Altoholic: nothing on screen until you press Esc. For item counts across your
 characters, Baganator and Syndicator do that well and work alongside it.
 
-Settings: Esc > Options > AddOns > MeioAlts, or `/alts settings`.
+Settings: Esc > Options > AddOns > MeioAlts, or `/alts settings`. New extras start off.
 
 - `/alts`: open or close the window
 - `/alts menu on|off`: the list beside the Esc menu
