@@ -35,6 +35,13 @@ function A.RegisterSettings()
     .. "cooldowns that are ready on any character (Transmute, Mooncloth, Salt Shaker), each "
     .. "once until used again. Hover a character for when each is ready. /alts cooldowns "
     .. "on||off does the same.")
+  if A.db.logoutAlert == nil then A.db.logoutAlert = true end
+  local logout = Settings.RegisterAddOnSetting(category, "MEIOALTS_LOGOUTALERT", "logoutAlert",
+    A.db, Settings.VarType.Boolean, "Logout warning", true)
+  Settings.CreateCheckbox(category, logout, "When you log out away from an inn or city, one "
+    .. "chat line during the countdown says rested XP builds 4x slower there, so you can "
+    .. "cancel and walk to one. Not at max level or with rest full. /alts logout on||off "
+    .. "does the same.")
   if A.db.mail == nil then A.db.mail = true end
   if A.db.mailSend == nil then A.db.mailSend = false end
   local mail = Settings.RegisterAddOnSetting(category, "MEIOALTS_MAIL", "mail", A.db,

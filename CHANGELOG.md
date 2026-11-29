@@ -1,5 +1,11 @@
 # Meio Alts
 
+## 1.4.0
+
+- Logging out away from an inn or city, one chat line during the countdown says rested XP
+  builds 4x slower there, so you can cancel and walk to one (`/alts logout off`). Quiet at
+  max level and when your rest is already full
+
 ## 1.3.0
 
 - Profession cooldowns: hover a character for when Transmute, Mooncloth and the Salt Shaker

@@ -892,6 +892,23 @@ loginEvents:SetScript("OnEvent", function(self, _, isLogin)
   end)
 end)
 
+-- Logged out outside an inn or city, rest builds at a quarter of the rate (Data.lua
+-- REST_OUTSIDE): one line as the logout countdown starts, while it can still be cancelled
+function A.LogoutWarning()
+  if A.db.logoutAlert == false or RestedHidden() or IsResting() then return end
+  local c = A.myKey and A.db.chars[A.myKey]
+  if not c then return end
+  local _, cap = A.RestedNow(c)
+  if not cap or (GetXPExhaustion() or 0) >= cap then return end
+  Print("not resting here: logged out, rested XP builds 4x slower than at an inn or in a "
+    .. "city |cff808080(/alts logout off)|r")
+end
+
+local logoutEvents = CreateFrame("Frame")
+logoutEvents:RegisterEvent("PLAYER_CAMPING")
+logoutEvents:RegisterEvent("PLAYER_QUITING")
+logoutEvents:SetScript("OnEvent", function() A.LogoutWarning() end)
+
 local function Help()
   Print("every character's gold, mail, rested XP and more, in one list")
   for _, line in ipairs({
@@ -914,6 +931,8 @@ local function Help()
       .. "rested or will be within a day" .. Now(A.db.restAlert ~= false),
     "  |cffffd100/alts cooldowns on||off|r - at login, a chat line names Transmute, "
       .. "Mooncloth and Salt Shaker cooldowns that are ready" .. Now(A.db.cdAlert ~= false),
+    "  |cffffd100/alts logout on||off|r - logging out away from an inn or city, a chat line "
+      .. "says rest builds 4x slower there" .. Now(A.db.logoutAlert ~= false),
     "  |cffffd100/alts elsewhere on||off|r - characters on another realm or faction in the "
       .. "list (the total counts only this one's)" .. Now(A.db.elsewhere ~= false),
     "  |cffffd100/alts reset|r - put the window back",
@@ -1004,6 +1023,11 @@ SlashCmdList.MEIOALTS = function(msg)
     Switch(arg, A.db.cdAlert ~= false, function(on)
       A.db.cdAlert = on
       Print("cooldowns line at login " .. (on and "|cff80ff80on|r" or "|cffff8080off|r"))
+    end)
+  elseif cmd == "logout" then
+    Switch(arg, A.db.logoutAlert ~= false, function(on)
+      A.db.logoutAlert = on
+      Print("logout warning " .. (on and "|cff80ff80on|r" or "|cffff8080off|r"))
     end)
   elseif cmd == "elsewhere" then
     Switch(arg, A.db.elsewhere ~= false, A.SetElsewhere)

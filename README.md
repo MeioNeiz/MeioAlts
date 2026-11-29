@@ -21,6 +21,7 @@ you don't need.
   (this realm and faction; the rest on hover)
 - Rested XP keeps filling while a character is logged out, with the time until it is full,
   Well Rested included. At login one chat line names the alts that are full or nearly full
+- Logging out away from an inn or city, a chat line says rest builds 4x slower there
 - Mail about to expire is marked; mail you send to your own characters counts at once
 - Hover a character for its hearthstone, free bag slots, durability, Soul Shards,
   professions, unspent Legacy points and time played
@@ -42,6 +43,7 @@ Settings: Esc > Options > AddOns > MeioAlts, or `/alts settings`.
 - `/alts menu on|off`: the list beside the Esc menu
 - `/alts rest on|off`: the chat line at login about full alts
 - `/alts cooldowns on|off`: the chat line at login about ready cooldowns
+- `/alts logout on|off`: the chat line when you log out away from an inn or city
 - `/alts hide|show Column`: hide a column or bring it back
 - `/alts sort Column|off`: sort the list by a column (`off`: you first, then by level)
 - `/alts elsewhere on|off`: characters on other realms and factions in the list
