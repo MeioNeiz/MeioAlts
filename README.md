@@ -24,6 +24,8 @@ you don't need.
 - Mail about to expire is marked; mail you send to your own characters counts at once
 - Hover a character for its hearthstone, free bag slots, durability, Soul Shards,
   professions, unspent Legacy points and time played
+- Profession cooldowns: the hover says when Transmute, Mooncloth and the Salt Shaker are
+  ready, and at login one chat line names the ready ones
 - At the mailbox, a button beside To lists your characters, and Alt-click on a bag item
   attaches it. Characters on your other WoW account can't be friended on Forever: add them
   with `/alts add Name` and they are in the list too
@@ -39,6 +41,7 @@ Settings: Esc > Options > AddOns > MeioAlts, or `/alts settings`.
 - `/alts`: open or close the window
 - `/alts menu on|off`: the list beside the Esc menu
 - `/alts rest on|off`: the chat line at login about full alts
+- `/alts cooldowns on|off`: the chat line at login about ready cooldowns
 - `/alts hide|show Column`: hide a column or bring it back
 - `/alts sort Column|off`: sort the list by a column (`off`: you first, then by level)
 - `/alts elsewhere on|off`: characters on other realms and factions in the list

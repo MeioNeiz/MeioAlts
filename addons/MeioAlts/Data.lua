@@ -228,6 +228,98 @@ end
 -- a change in how Forever builds these trees must not cost an error at login
 A.ReadLegacy = function() if me then pcall(Legacy, me) end end
 
+-- Profession cooldowns, saved as when each is ready (time(), so offline alts count down). All
+-- transmutes share one. Known: the spell book says so, the Salt Shaker is owned, or one is
+-- cooling down now (it was cast). The global cooldown (1.5 s) isn't one.
+A.COOLDOWNS = {
+  { key = "transmute", name = "Transmute", spells = { 17187, 11479, 11480, 17559, 17560, 17561,
+    17562, 17563, 17564, 17565, 17566, 25146 } },
+  { key = "mooncloth", name = "Mooncloth", spells = { 18560 } },
+  { key = "saltshaker", name = "Salt Shaker", item = 15846 },
+}
+
+local function SpellKnown(id)
+  if C_SpellBook and C_SpellBook.IsSpellKnown then return C_SpellBook.IsSpellKnown(id) end
+  ---@diagnostic disable-next-line: deprecated
+  return IsPlayerSpell and IsPlayerSpell(id) or false
+end
+
+local canaccess = canaccessvalue or function() return true end
+
+local function SpellCooldown(id)
+  if C_Spell and C_Spell.GetSpellCooldown then
+    local cd = C_Spell.GetSpellCooldown(id)
+    if cd and canaccess(cd.startTime) and canaccess(cd.duration) then
+      return cd.startTime, cd.duration
+    end
+    return
+  end
+  if GetSpellCooldown then
+    local start, duration = GetSpellCooldown(id)
+    if canaccess(start) and canaccess(duration) then return start, duration end
+  end
+end
+
+local function ItemCooldown(id)
+  local get = C_Container and C_Container.GetItemCooldown or GetItemCooldown
+  if get then return get(id) end
+end
+
+-- seconds until ready (0 = ready) and whether this character has it
+local function ReadCooldown(cd)
+  local known, start, duration = false, nil, nil
+  if cd.item then
+    known = (C_Item and C_Item.GetItemCount or GetItemCount)(cd.item, true) > 0
+    start, duration = ItemCooldown(cd.item)
+  else
+    for _, id in ipairs(cd.spells) do
+      local s, d = SpellCooldown(id)
+      if SpellKnown(id) or (d and d > 2) then
+        known = true
+        if d and d > (duration or 0) then start, duration = s, d end
+      end
+    end
+  end
+  if not (start and duration and duration > 2) then return 0, known end
+  return math.max(0, start + duration - GetTime()), true
+end
+
+-- Cooldowns can be secret in combat on this client: read only out of it
+local function Cooldowns(c)
+  if InCombatLockdown() then return end
+  local list = c.cooldowns or {}
+  for _, cd in ipairs(A.COOLDOWNS) do
+    local ok, left, known = pcall(ReadCooldown, cd)
+    if ok and canaccessallvalues and not canaccessallvalues(left) then ok = false end
+    if ok and known then list[cd.key] = left > 0 and math.floor(time() + left) or 0 end
+  end
+  c.cooldowns = next(list) and list or nil
+  A.Changed()
+end
+
+local cdPending
+local function CooldownsSoon()
+  if cdPending or not me or InCombatLockdown() then return end
+  cdPending = true
+  C_Timer.After(1, function()
+    cdPending = false
+    Cooldowns(me)
+  end)
+end
+
+-- Sorted by name: { name, ready (time()), left (seconds, 0 = ready) }
+function A.CooldownList(c)
+  local list = {}
+  for _, cd in ipairs(A.COOLDOWNS) do
+    local at = c.cooldowns and c.cooldowns[cd.key]
+    if at then
+      list[#list + 1] = { key = cd.key, name = cd.name, ready = at,
+        left = math.max(0, at - time()) }
+    end
+  end
+  return list
+end
+
 -- UnitXPMax is 0 while the player isn't loaded (early login, logout), and level, money
 -- and bags read wrong then too, so such a read keeps the last good values. It can be 0 at
 -- max level for good, so there a level read as max counts as loaded, except at logout
@@ -367,6 +459,10 @@ local handlers = {
   MAIL_INBOX_UPDATE = function() if mailOpen then ScanInbox() end end,
   MAIL_SEND_SUCCESS = Sent,
   MAIL_FAILED = function() sending = nil end,
+  SPELL_UPDATE_COOLDOWN = CooldownsSoon,
+  BAG_UPDATE_COOLDOWN = CooldownsSoon,
+  TRADE_SKILL_SHOW = CooldownsSoon,
+  PLAYER_REGEN_ENABLED = CooldownsSoon,
 }
 for _, e in ipairs({
   "PLAYER_MONEY", "PLAYER_XP_UPDATE", "UPDATE_EXHAUSTION", "PLAYER_UPDATE_RESTING",
@@ -482,6 +578,7 @@ local function Start(realm)
   C_Timer.After(5, function()
     RequestPlayed()
     A.ReadLegacy()
+    Cooldowns(me)
   end)
   A.Changed()
 end

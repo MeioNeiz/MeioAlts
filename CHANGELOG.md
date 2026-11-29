@@ -1,5 +1,11 @@
 # Meio Alts
 
+## 1.3.0
+
+- Profession cooldowns: hover a character for when Transmute, Mooncloth and the Salt Shaker
+  are ready. At login one chat line names the ready ones (`/alts cooldowns off`, or the
+  "Cooldowns alert" checkbox, to stop it)
+
 ## 1.2.1
 
 - Fixed: an alt last seen on a clock ahead of this one showed rested XP as "+-124%"

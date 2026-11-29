@@ -332,6 +332,15 @@ local function Tooltip(row)
       tt:AddDoubleLine(p.name, ("%d / %d"):format(p.rank or 0, p.max or 0), nil, nil, nil, 1, 1, 1)
     end
   end
+  local cds = A.CooldownList(c)
+  if #cds > 0 and not (c.professions and #c.professions > 0) then tt:AddLine(" ") end
+  for _, cd in ipairs(cds) do
+    if cd.left > 0 then
+      tt:AddDoubleLine(cd.name, "ready in " .. Duration(cd.left), nil, nil, nil, 1, 1, 1)
+    else
+      tt:AddDoubleLine(cd.name, "ready", nil, nil, nil, 0.4, 1, 0.4)
+    end
+  end
   tt:AddLine(" ")
   local played = A.PlayedNow(c)
   if played then tt:AddDoubleLine("Played", Duration(played), nil, nil, nil, 1, 1, 1) end
@@ -846,13 +855,41 @@ function A.RestSummary()
   Print(table.concat(parts, "; ") .. " |cff808080(/alts rest off)|r")
 end
 
+-- At login, one chat line for profession cooldowns that are ready (yours too), each once per
+-- cooldown: again only after it has been used and come back
+function A.CooldownSummary()
+  if A.db.cdAlert == false then return end
+  local ready = {}
+  for _, c in pairs(A.db.chars) do
+    local names = {}
+    c.toldCd = c.toldCd or {}
+    for _, cd in ipairs(A.CooldownList(c)) do
+      if cd.left == 0 and c.toldCd[cd.key] ~= cd.ready then
+        c.toldCd[cd.key] = cd.ready
+        names[#names + 1] = cd.name
+      end
+    end
+    if #names > 0 then
+      ready[#ready + 1] = { name = c.name,
+        text = (A.IsMe(c) and "you" or ClassColour(c)) .. " (" .. table.concat(names, ", ") .. ")" }
+    end
+  end
+  if #ready == 0 then return end
+  table.sort(ready, function(a, b) return a.name < b.name end)
+  Print("cooldowns ready: " .. Names(ready) .. " |cff808080(/alts cooldowns off)|r")
+end
+
 local loginEvents = CreateFrame("Frame")
 loginEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
 loginEvents:SetScript("OnEvent", function(self, _, isLogin)
   self:UnregisterAllEvents()
   if not isLogin then return end
   -- after the login chat flood, and once the realm (so A.myKey) is known
-  C_Timer.After(8, function() if A.myKey then A.RestSummary() end end)
+  C_Timer.After(8, function()
+    if not A.myKey then return end
+    A.RestSummary()
+    A.CooldownSummary()
+  end)
 end)
 
 local function Help()
@@ -875,6 +912,8 @@ local function Help()
       .. "reverses)",
     "  |cffffd100/alts rest on||off|r - at login, a chat line names alts that are fully "
       .. "rested or will be within a day" .. Now(A.db.restAlert ~= false),
+    "  |cffffd100/alts cooldowns on||off|r - at login, a chat line names Transmute, "
+      .. "Mooncloth and Salt Shaker cooldowns that are ready" .. Now(A.db.cdAlert ~= false),
     "  |cffffd100/alts elsewhere on||off|r - characters on another realm or faction in the "
       .. "list (the total counts only this one's)" .. Now(A.db.elsewhere ~= false),
     "  |cffffd100/alts reset|r - put the window back",
@@ -960,6 +999,11 @@ SlashCmdList.MEIOALTS = function(msg)
     Switch(arg, A.db.restAlert ~= false, function(on)
       A.db.restAlert = on
       Print("rested line at login " .. (on and "on" or "off"))
+    end)
+  elseif cmd == "cooldowns" or cmd == "cooldown" then
+    Switch(arg, A.db.cdAlert ~= false, function(on)
+      A.db.cdAlert = on
+      Print("cooldowns line at login " .. (on and "|cff80ff80on|r" or "|cffff8080off|r"))
     end)
   elseif cmd == "elsewhere" then
     Switch(arg, A.db.elsewhere ~= false, A.SetElsewhere)

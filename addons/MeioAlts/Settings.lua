@@ -28,6 +28,13 @@ function A.RegisterSettings()
   Settings.CreateCheckbox(category, rest, "When you log in, one chat line names your alts "
     .. "whose rested XP is full (more rest is lost) or will be within a day. Each is named "
     .. "once, until you play it again. /alts rest on||off does the same.")
+  if A.db.cdAlert == nil then A.db.cdAlert = true end
+  local cd = Settings.RegisterAddOnSetting(category, "MEIOALTS_CDALERT", "cdAlert", A.db,
+    Settings.VarType.Boolean, "Cooldowns alert", true)
+  Settings.CreateCheckbox(category, cd, "When you log in, one chat line names profession "
+    .. "cooldowns that are ready on any character (Transmute, Mooncloth, Salt Shaker), each "
+    .. "once until used again. Hover a character for when each is ready. /alts cooldowns "
+    .. "on||off does the same.")
   if A.db.mail == nil then A.db.mail = true end
   if A.db.mailSend == nil then A.db.mailSend = false end
   local mail = Settings.RegisterAddOnSetting(category, "MEIOALTS_MAIL", "mail", A.db,
