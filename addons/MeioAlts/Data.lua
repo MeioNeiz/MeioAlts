@@ -25,10 +25,16 @@ local function MaxLevel()
 end
 
 -- string.upper/lower only touch ASCII; names can start with or contain Latin-1 letters (É, ö),
--- two bytes in UTF-8 whose lower case is the upper case's second byte + 32
+-- two bytes in UTF-8 whose lower case is the upper case's second byte + 32, or Cyrillic
+-- (ruRU realms): А-П +32, Р-Я and Ѐ-Џ move to lead byte \209
 local function Lower(s)
   return (s:lower():gsub("\195([\128-\158])", function(b)
     if b ~= "\151" then return "\195" .. string.char(b:byte() + 32) end -- not ×
+  end):gsub("\208([\128-\175])", function(b)
+    local c = b:byte()
+    if c >= 144 and c <= 159 then return "\208" .. string.char(c + 32) end
+    if c >= 160 then return "\209" .. string.char(c - 32) end
+    return "\209" .. string.char(c + 16)
   end))
 end
 
@@ -37,6 +43,11 @@ local function Capital(s)
   if not first then return s end
   first = first:upper():gsub("^\195([\160-\190])", function(b)
     if b ~= "\183" then return "\195" .. string.char(b:byte() - 32) end -- not ÷
+  end):gsub("^\208([\176-\191])", function(b)
+    return "\208" .. string.char(b:byte() - 32)
+  end):gsub("^\209([\128-\159])", function(b)
+    local c = b:byte()
+    return "\208" .. string.char(c < 144 and c + 32 or c - 16)
   end)
   return first .. Lower(rest)
 end
@@ -318,6 +329,28 @@ function A.CooldownList(c)
     end
   end
   return list
+end
+
+-- MeioHub's launcher line, no dependency either way
+_G.MeioHubSummaries = _G.MeioHubSummaries or {}
+_G.MeioHubSummaries.MeioAlts = function()
+  if not (A.db and me) then return end
+  local full, ready = 0, 0
+  for _, c in pairs(A.db.chars) do
+    local rested, cap = A.RestedNow(c)
+    if c ~= me and rested and rested >= cap then full = full + 1 end
+    for _, cd in ipairs(A.CooldownList(c)) do
+      if cd.left == 0 then ready = ready + 1 end
+    end
+  end
+  local parts = {}
+  if full > 0 then
+    parts[#parts + 1] = full .. (full == 1 and " alt" or " alts") .. " rested full"
+  end
+  if ready > 0 then
+    parts[#parts + 1] = ready .. (ready == 1 and " cooldown" or " cooldowns") .. " ready"
+  end
+  return #parts > 0 and table.concat(parts, ", ") or "no alt rested full yet"
 end
 
 -- UnitXPMax is 0 while the player isn't loaded (early login, logout), and level, money

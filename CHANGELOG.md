@@ -1,5 +1,12 @@
 # Meio Alts
 
+## 1.4.1
+
+- Characters with Cyrillic names (Russian realms) now match however their name is typed,
+  as Latin names with accents already did
+- With Meio Hub, its launcher shows how many alts are rested full and how many profession
+  cooldowns are ready
+
 ## 1.4.0
 
 - Logging out away from an inn or city, one chat line during the countdown says rested XP
