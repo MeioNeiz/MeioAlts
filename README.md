@@ -27,6 +27,8 @@ you don't need.
   professions, unspent Legacy points and time played
 - Profession cooldowns: the hover says when Transmute, Mooncloth and the Salt Shaker are
   ready, and at login one chat line names the ready ones
+- Raid lockouts (off by default, `/alts show raids`): which raids each character is saved to,
+  with bosses down, raid ID and when it resets
 - At the mailbox, a button beside To lists your characters, and Alt-click on a bag item
   attaches it. Characters on your other WoW account can't be friended on Forever: add them
   with `/alts add Name` and they are in the list too
@@ -43,6 +45,8 @@ Settings: Esc > Options > AddOns > MeioAlts, or `/alts settings`. New extras sta
 - `/alts menu on|off`: the list beside the Esc menu
 - `/alts rest on|off`: the chat line at login about full alts
 - `/alts cooldowns on|off`: the chat line at login about ready cooldowns
+- `/alts deleted on|off`: warn about mail the game will delete, not return: on the hover, and
+  a chat line at login in its last 3 days (off by default)
 - `/alts logout on|off`: the chat line when you log out away from an inn or city
 - `/alts hide|show Column`: hide a column or bring it back
 - `/alts sort Column|off`: sort the list by a column (`off`: you first, then by level)

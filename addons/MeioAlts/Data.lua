@@ -318,6 +318,67 @@ local function CooldownsSoon()
   end)
 end
 
+-- Raids (and anything else the game's Raid Info lists) this character is saved to, with the
+-- bosses down and when each resets. The server answers RequestRaidInfo with
+-- UPDATE_INSTANCE_INFO; a secret or failed read keeps what was saved before.
+local function Plain(ok, ...)
+  if not ok then return false end
+  if canaccessallvalues and select("#", ...) > 0 and not canaccessallvalues(...) then return false end
+  return true, ...
+end
+
+local function ReadLockouts()
+  local list, now = {}, time()
+  for i = 1, GetNumSavedInstances() do
+    local ok, name, id, reset, _, locked, extended, _, _, _, _, total, killed =
+      Plain(pcall(GetSavedInstanceInfo, i))
+    if not ok then return end
+    if name and (locked or extended) and (reset or 0) > 0 then
+      local lock = { name = name, id = id, reset = now + reset, total = total or 0,
+        killed = killed or 0, left = {} }
+      for j = 1, GetSavedInstanceEncounterInfo and lock.total or 0 do
+        local read, boss, _, dead = Plain(pcall(GetSavedInstanceEncounterInfo, i, j))
+        if not read then return end
+        if boss and not dead then lock.left[#lock.left + 1] = boss end
+      end
+      list[#list + 1] = lock
+    end
+  end
+  for i = 1, GetNumSavedWorldBosses and GetNumSavedWorldBosses() or 0 do
+    local ok, name, _, reset = Plain(pcall(GetSavedWorldBossInfo, i))
+    if not ok then return end
+    if name and (reset or 0) > 0 then
+      list[#list + 1] = { name = name, reset = now + reset, total = 0, killed = 0, left = {} }
+    end
+  end
+  return list
+end
+
+local function Lockouts()
+  if not (GetNumSavedInstances and GetSavedInstanceInfo) then return end
+  local list = ReadLockouts()
+  if not list then return end
+  me.lockouts = #list > 0 and list or nil
+  A.Changed()
+end
+
+local function AskLockouts(delay)
+  C_Timer.After(delay, function() if RequestRaidInfo then RequestRaidInfo() end end)
+end
+
+-- Those still running, the first to reset first
+function A.Lockouts(c)
+  local list, now = {}, time()
+  for _, lock in ipairs(c.lockouts or {}) do
+    if lock.reset > now then list[#list + 1] = lock end
+  end
+  table.sort(list, function(a, b)
+    if a.reset ~= b.reset then return a.reset < b.reset end
+    return a.name < b.name
+  end)
+  return list
+end
+
 -- Sorted by name: { name, ready (time()), left (seconds, 0 = ready) }
 function A.CooldownList(c)
   local list = {}
@@ -403,6 +464,10 @@ local function ScanInbox()
   for i = 1, shown do
     local _, _, _, _, money, cod, daysLeft, numItems = GetInboxHeaderInfo(i)
     local mail = { money = money or 0, cod = cod or 0, items = numItems or 0 }
+    -- the game's own test: at expiry this one is deleted, the rest go back to their sender
+    if mail.money + mail.items > 0 and InboxItemCanDelete and InboxItemCanDelete(i) then
+      mail.lost = true
+    end
     m.money = m.money + mail.money
     m.cod = m.cod + mail.cod
     m.items = m.items + mail.items
@@ -443,6 +508,22 @@ function A.Mail(c)
       v.money, v.cod, v.items = v.money + mail.money, v.cod + mail.cod, v.items + mail.items
       v.count = v.count + 1
       if mail.expires and (not v.expires or mail.expires < v.expires) then v.expires = mail.expires end
+    end
+  end
+  return v
+end
+
+-- Mail expiring within `within` seconds that the game deletes rather than returns, with
+-- something in it: { count, items, money, expires (the first), last }, nil if none.
+-- after: only mail expiring later than that time
+function A.MailLost(c, within, after)
+  local now, v = time(), nil
+  for _, mail in ipairs(c.mail and c.mail.list or {}) do
+    if mail.lost and mail.expires and mail.expires > now and mail.expires <= now + within
+      and mail.expires > (after or 0) then
+      v = v or { count = 0, items = 0, money = 0, expires = mail.expires, last = 0 }
+      v.count, v.items, v.money = v.count + 1, v.items + mail.items, v.money + mail.money
+      v.expires, v.last = math.min(v.expires, mail.expires), math.max(v.last, mail.expires)
     end
   end
   return v
@@ -509,6 +590,12 @@ end
 for _, e in ipairs({ "TRAIT_CONFIG_UPDATED", "TRAIT_TREE_CURRENCY_INFO_UPDATED" }) do
   if not (C_EventUtils and C_EventUtils.IsEventValid) or C_EventUtils.IsEventValid(e) then
     handlers[e] = A.ReadLegacy
+  end
+end
+
+for e, fn in pairs({ UPDATE_INSTANCE_INFO = Lockouts, BOSS_KILL = function() AskLockouts(3) end }) do
+  if not (C_EventUtils and C_EventUtils.IsEventValid) or C_EventUtils.IsEventValid(e) then
+    handlers[e] = fn
   end
 end
 
@@ -608,6 +695,7 @@ local function Start(realm)
   Snapshot()
   Professions(me)
   A.ReadLegacy()
+  AskLockouts(5)
   C_Timer.After(5, function()
     RequestPlayed()
     A.ReadLegacy()

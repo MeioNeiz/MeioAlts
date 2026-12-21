@@ -22,6 +22,15 @@ function A.RegisterSettings()
   if elsewhere.SetValueChangedCallback then
     elsewhere:SetValueChangedCallback(function() A.Changed() end)
   end
+  if Settings.RegisterProxySetting then
+    local raids = Settings.RegisterProxySetting(category, "MEIOALTS_RAIDS",
+      Settings.VarType.Boolean, "Raid lockouts", false,
+      function() return not A.db.hidden.raids end, function(on) A.SetColumn("raids", on) end)
+    Settings.CreateCheckbox(category, raids, "A Raids column: how many raids each character is "
+      .. "saved to. Hover the character for each one's bosses down, raid ID and when it "
+      .. "resets. Known from when each was last logged in. /alts show raids and /alts hide "
+      .. "raids do the same.")
+  end
   if A.db.restAlert == nil then A.db.restAlert = true end
   local rest = Settings.RegisterAddOnSetting(category, "MEIOALTS_RESTALERT", "restAlert", A.db,
     Settings.VarType.Boolean, "Rested alts alert", true)
@@ -35,6 +44,14 @@ function A.RegisterSettings()
     .. "cooldowns that are ready on any character (Transmute, Mooncloth, Salt Shaker), each "
     .. "once until used again. Hover a character for when each is ready. /alts cooldowns "
     .. "on||off does the same.")
+  if A.db.deleteAlert == nil then A.db.deleteAlert = false end
+  local deleted = Settings.RegisterAddOnSetting(category, "MEIOALTS_DELETEALERT", "deleteAlert",
+    A.db, Settings.VarType.Boolean, "Deleted mail", false)
+  Settings.CreateCheckbox(category, deleted, "Auction house mail and mail that was already "
+    .. "returned once is deleted when it expires, not sent back. The hover says how many a "
+    .. "character has, and when you log in one chat line names who loses gold or items within "
+    .. "3 days. Known from each character's last mailbox visit. /alts deleted on||off does "
+    .. "the same.")
   if A.db.logoutAlert == nil then A.db.logoutAlert = true end
   local logout = Settings.RegisterAddOnSetting(category, "MEIOALTS_LOGOUTALERT", "logoutAlert",
     A.db, Settings.VarType.Boolean, "Logout warning", true)

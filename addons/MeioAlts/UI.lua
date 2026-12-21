@@ -16,6 +16,7 @@ local COLS = {
   { key = "money", label = "Gold", w = 96, justify = "RIGHT" },
   { key = "items", label = "Items", w = 80, justify = "RIGHT" },
   { key = "mail", label = "Mail", w = 96, justify = "RIGHT" },
+  { key = "raids", label = "Raids", w = 50, justify = "RIGHT" },
   { key = "where", label = "Where", w = 128, justify = "LEFT", lead = 12 },
   { key = "seen", label = "Seen", w = 46, justify = "RIGHT" },
 }
@@ -146,6 +147,8 @@ local function Groups()
   return order
 end
 
+local function Shown(key) return key == "name" or not A.db.hidden[key] end
+
 local function RestedHidden() return HideRested and HideRested.IsHidden() end
 
 -- the number the cell shows; max-level XP sorts after everyone levelling
@@ -166,6 +169,7 @@ SortValue = function(c, key)
     local items = (m and m.items or 0) + (c.incoming and c.incoming.items or 0)
     return MailMoney(c) + items / 1000
   end
+  if key == "raids" then return #A.Lockouts(c) end
   if key == "where" then return (c.zone or ""):lower() end
   if key == "seen" then return A.IsMe(c) and math.huge or c.seen or 0 end
   return 0
@@ -187,6 +191,25 @@ local function RestedLines(tt, c)
     tt:AddDoubleLine(" ", "full in " .. Duration(hours * 3600) .. ", " .. where, nil, nil, nil, 0.7, 0.7, 0.7)
   elseif A.IsMe(c) then
     tt:AddDoubleLine(" ", "log out in an inn or city to rest at full speed", nil, nil, nil, 0.7, 0.7, 0.7)
+  end
+end
+
+local LEFT_MAX = 4 -- bosses still up are named when no more than this
+local function RaidLines(tt, c)
+  local list = A.Lockouts(c)
+  if #list == 0 then return end
+  tt:AddLine(" ")
+  tt:AddLine("Saved to")
+  for _, lock in ipairs(list) do
+    local name = lock.name
+    if lock.total > 0 then name = ("%s  %d/%d"):format(name, lock.killed, lock.total) end
+    tt:AddDoubleLine(name, "resets in " .. Duration(lock.reset - time()), 1, 1, 1, 1, 1, 1)
+    local more = {}
+    if lock.id then more[1] = "raid ID " .. lock.id end
+    if lock.killed > 0 and #lock.left > 0 and #lock.left <= LEFT_MAX then
+      more[#more + 1] = "still up: " .. table.concat(lock.left, ", ")
+    end
+    if #more > 0 then tt:AddLine("  " .. table.concat(more, ", "), 0.7, 0.7, 0.7, true) end
   end
 end
 
@@ -295,6 +318,12 @@ local function Tooltip(row)
       if MailExpiring(c) then r, g, b = 1, 0.25, 0.25 end
       tt:AddDoubleLine(" ", "first expires in " .. Duration(math.max(0, m.expires - time())), nil, nil, nil, r, g, b)
     end
+    local lost = A.db.deleteAlert == true and A.MailLost(c, math.huge)
+    if lost then
+      local soon = lost.expires - time() < MAIL_WARN_DAYS * 86400
+      tt:AddDoubleLine(" ", ("%d will be deleted, not returned, %s %s"):format(
+        lost.count, lost.count == 1 and "in" or "first in", Duration(lost.expires - time())), nil, nil, nil, 1, soon and 0.25 or 0.5, 0.25)
+    end
     tt:AddDoubleLine(" ", "checked " .. Ago(m.at) .. " ago", nil, nil, nil, 0.5, 0.5, 0.5)
   end
   local inc = c.incoming
@@ -307,6 +336,7 @@ local function Tooltip(row)
   if c.newMail and not (m and m.at and c.seen and m.at >= c.seen) then
     tt:AddDoubleLine(" ", "new mail waiting, not opened yet", nil, nil, nil, 0.25, 0.75, 1)
   end
+  if Shown("raids") then RaidLines(tt, c) end
   tt:AddLine(" ")
   local where = c.zone or "?"
   if c.subzone and c.subzone ~= "" and c.subzone ~= c.zone then where = c.subzone .. ", " .. where end
@@ -405,8 +435,6 @@ local function SetXP(bar, c)
   bar.text:SetFormattedText("%d%%  |cff8fb4ff+%d%%|r", done * 100, restedFrac * 100)
 end
 
-local function Shown(key) return key == "name" or not A.db.hidden[key] end
-
 local function PlaceCells(row)
   for _, col in ipairs(cols) do
     local cell = row.cells[col.key]
@@ -477,6 +505,8 @@ local function FillRow(cells, c)
   local worth = Worth(c)
   if cells.items then cells.items:SetText(worth and ShortGold(worth.items) or "") end
   cells.mail:SetText(MailText(c))
+  local raids = #A.Lockouts(c)
+  cells.raids:SetText(raids > 0 and raids .. " saved" or "")
   cells.where:SetText((c.resting and RESTING_ICON or "") .. (c.zone or ""))
   cells.seen:SetText(A.IsMe(c) and "|cff40ff40now|r" or (c.seen and Ago(c.seen) or ""))
   return worth
@@ -598,6 +628,8 @@ local function Create()
     if col.key ~= "items" or worth then cols[#cols + 1] = col end
   end
   A.db.hidden = A.db.hidden or {}
+  -- a column added later starts hidden, for everyone, once
+  if not A.db.raidsAdded then A.db.raidsAdded, A.db.hidden.raids = true, true end
 
   frame = CreateFrame("Frame", "MeioAltsFrame", UIParent, "ButtonFrameTemplate")
   ButtonFrameTemplate_HidePortrait(frame)
@@ -647,7 +679,9 @@ local function Create()
   heads:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     local sort = A.db.sort
-    if sort then GameTooltip:AddLine(SortName(sort[1], sort[2]), 1, 1, 1) end
+    if sort and Shown(sort[1]) then
+      GameTooltip:AddLine(SortName(sort[1], sort[2]), 1, 1, 1)
+    end
     GameTooltip:AddLine("Left-click a heading: sort by it (again: reverse, then back)")
     GameTooltip:AddLine("Right-click: choose which columns show")
     GameTooltip:Show()
@@ -879,6 +913,33 @@ function A.CooldownSummary()
   Print("cooldowns ready: " .. Names(ready) .. " |cff808080(/alts cooldowns off)|r")
 end
 
+-- At login, one chat line for mail the game deletes (not returns) within MAIL_WARN_DAYS, each
+-- mail once: toldLost is the latest expiry already named
+function A.DeleteSummary()
+  if A.db.deleteAlert ~= true then return end
+  local list = {}
+  for _, c in pairs(A.db.chars) do
+    -- a rescan works the expiry out again, a few seconds off
+    local lost = A.MailLost(c, MAIL_WARN_DAYS * 86400, (c.toldLost or 0) + 60)
+    if lost then
+      local parts = {}
+      if lost.money > 0 then parts[#parts + 1] = Gold(lost.money) end
+      if lost.items > 0 then
+        parts[#parts + 1] = lost.items .. (lost.items == 1 and " item" or " items")
+      end
+      parts[#parts + 1] = "in " .. Duration(lost.expires - time())
+      list[#list + 1] = { char = c, expires = lost.expires, last = lost.last,
+        text = (A.IsMe(c) and "you" or ClassColour(c)) .. " (" .. table.concat(parts, ", ")
+          .. ")" }
+    end
+  end
+  if #list == 0 then return end
+  table.sort(list, function(a, b) return a.expires < b.expires end)
+  -- those past the line's limit are named at the next login
+  for i = 1, math.min(#list, SUMMARY_MAX) do list[i].char.toldLost = list[i].last end
+  Print("mail about to be deleted: " .. Names(list) .. " |cff808080(/alts deleted off)|r")
+end
+
 local loginEvents = CreateFrame("Frame")
 loginEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
 loginEvents:SetScript("OnEvent", function(self, _, isLogin)
@@ -889,6 +950,7 @@ loginEvents:SetScript("OnEvent", function(self, _, isLogin)
     if not A.myKey then return end
     A.RestSummary()
     A.CooldownSummary()
+    A.DeleteSummary()
   end)
 end)
 
@@ -925,12 +987,17 @@ local function Help()
     "  |cffffd100/alts remove Name[-Realm]|r - take an other-account character off again",
     "  |cffffd100/alts hide||show Column|r - narrow the list (or right-click its headings): "
       .. ColumnNames(),
+    "  |cffffd100/alts show raids|r - raid lockouts: a column, and on hover the bosses down, "
+      .. "raid ID and reset (/alts hide raids)" .. Now(Shown("raids")),
     "  |cffffd100/alts sort Column||off|r - sort the list (or left-click a heading; again "
       .. "reverses)",
     "  |cffffd100/alts rest on||off|r - at login, a chat line names alts that are fully "
       .. "rested or will be within a day" .. Now(A.db.restAlert ~= false),
     "  |cffffd100/alts cooldowns on||off|r - at login, a chat line names Transmute, "
       .. "Mooncloth and Salt Shaker cooldowns that are ready" .. Now(A.db.cdAlert ~= false),
+    "  |cffffd100/alts deleted on||off|r - mail the game will delete, not return: on the "
+      .. "mail's hover, and a chat line at login in its last 3 days"
+      .. Now(A.db.deleteAlert == true),
     "  |cffffd100/alts logout on||off|r - logging out away from an inn or city, a chat line "
       .. "says rest builds 4x slower there" .. Now(A.db.logoutAlert ~= false),
     "  |cffffd100/alts elsewhere on||off|r - characters on another realm or faction in the "
@@ -1023,6 +1090,11 @@ SlashCmdList.MEIOALTS = function(msg)
     Switch(arg, A.db.cdAlert ~= false, function(on)
       A.db.cdAlert = on
       Print("cooldowns line at login " .. (on and "|cff80ff80on|r" or "|cffff8080off|r"))
+    end)
+  elseif cmd == "deleted" then
+    Switch(arg, A.db.deleteAlert == true, function(on)
+      A.db.deleteAlert = on
+      Print("deleted mail warning " .. (on and "|cff80ff80on|r" or "|cffff8080off|r"))
     end)
   elseif cmd == "logout" then
     Switch(arg, A.db.logoutAlert ~= false, function(on)

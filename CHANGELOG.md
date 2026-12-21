@@ -1,5 +1,17 @@
 # Meio Alts
 
+## 1.5.0
+
+- New, off at first: raid lockouts. A Raids column shows how many raids each character is saved
+  to, and hovering the character lists each one with bosses down, raid ID, the last few bosses
+  still up and when it resets (`/alts show raids`, or the Raid lockouts setting). Each
+  character's lockouts are read when you log it in and after a boss kill
+- New, off at first: a warning for mail the game will delete instead of sending back (auction
+  house mail, and mail that was already returned once). A character's hover says how many and
+  when, and at login one chat line names who loses gold or items within 3 days
+  (`/alts deleted on`, or the Deleted mail setting). It learns which mail that is the next time
+  each character opens a mailbox
+
 ## 1.4.1
 
 - Characters with Cyrillic names (Russian realms) now match however their name is typed,
