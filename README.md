@@ -1,7 +1,7 @@
 # Meio Alts
 
-Levelling alts for Legacy points? See whose rested XP is full, what each holds in gold and who
-has mail, in one list beside the Esc menu.
+Whose rested XP is full, and which alt still has a raid free? See every character's rested XP,
+gold and mail in one list beside the Esc menu, with raid lockouts once you turn them on.
 
 For WoW Forever: counts the Well Rested Legacy talent and shows each alt's unspent Legacy
 points. Does one job: your alts at a glance. A light Altoholic alternative.
@@ -17,6 +17,15 @@ window you can move. Each character joins the list the first time you log it in.
 Click a heading to sort by it (click again to reverse), or right-click to hide the columns
 you don't need.
 
+- **Raid lockouts**: a Raids column shows how many raids each character is saved to. Hover the
+  character for each one's bosses down, raid ID and reset, and the last few bosses still up.
+  Off by default: turn it on with `/alts show raids` or Raid lockouts in Settings. Each
+  character's lockouts are read when you log it in and after a boss kill
+
+![The /alts window with the Raids column on and the mouse on Thorgrim, 2 saved: Onyxia's Lair
+1/1 resets in 1d 5h, Molten Core 8/10 resets in 3d 5h, raid ID 8812, still up Majordomo
+Executus and Ragnaros](docs/raids.png)
+
 - Gold on every character and in their mailboxes, with a total of what you can mail over
   (this realm and faction; the rest on hover)
 - Rested XP keeps filling while a character is logged out, with the time until it is full,
@@ -27,8 +36,6 @@ you don't need.
   professions, unspent Legacy points and time played
 - Profession cooldowns: the hover says when Transmute, Mooncloth and the Salt Shaker are
   ready, and at login one chat line names the ready ones
-- Raid lockouts (off by default, `/alts show raids`): which raids each character is saved to,
-  with bosses down, raid ID and when it resets
 - At the mailbox, a button beside To lists your characters, and Alt-click on a bag item
   attaches it. Characters on your other WoW account can't be friended on Forever: add them
   with `/alts add Name` and they are in the list too
@@ -69,7 +76,7 @@ Bugs, ideas or just a thumbs up: leave a comment on the CurseForge or Wago page 
 
 ## More Meio addons
 
-[Meio Trainer Compare](https://www.curseforge.com/wow/addons/trainercompare) | [Meio Next Stop](https://www.curseforge.com/wow/addons/leavebutton) | [Meio Auto Rank](https://www.curseforge.com/wow/addons/meio-autorank) | [Meio Meter Hover](https://www.curseforge.com/wow/addons/meterhover) | [Meio Map](https://addons.wago.io/addons/meiomap) | [Meio DPS](https://addons.wago.io/addons/meiodps) | [Meio Nameplates](https://addons.wago.io/addons/meioplates) | [Meio Hub](https://addons.wago.io/addons/meiohub) | [Meio Pets](https://addons.wago.io/addons/meiopets) | [Meio Stats](https://addons.wago.io/addons/meiostats) | [Meio Bags](https://addons.wago.io/addons/meiobags) | [Meio Fixes](https://addons.wago.io/addons/meiofixes) | [Meio Flight Times](https://addons.wago.io/addons/meioflighttimes) | [Meio Tooltips](https://addons.wago.io/addons/meiotooltipfold) | [Meio Autorun](https://addons.wago.io/addons/meioautorunturn) | [Meio Mail](https://addons.wago.io/addons/meiomail) | [Meio QoL](https://addons.wago.io/addons/meioqol) | [Meio TSM Browse](https://addons.wago.io/addons/tsmbrowse) | [Meio Shards](https://addons.wago.io/addons/meioshards) | [Meionomics](https://www.curseforge.com/wow/addons/meionomics) | [Meio Spike Check](https://addons.wago.io/addons/meiospikecheck) | [Meio BiS Extras](https://addons.wago.io/addons/meiobisextras) | [Meio Buff Thanks](https://addons.wago.io/addons/meiobuffthanks) | [Meio Flare Fixes](https://addons.wago.io/addons/meioflarefixes) | [Meio Flare Questie](https://addons.wago.io/addons/meioflarequestie) | [Meio Deaths](https://addons.wago.io/addons/meiodeaths) | [Meio Ding](https://addons.wago.io/addons/meioding) | [Meio Dungeons](https://addons.wago.io/addons/meiodungeons) | [Meio Errors](https://addons.wago.io/addons/meioerrors) | [Meio Escort](https://addons.wago.io/addons/meioescort) | [Meio Guild Race](https://addons.wago.io/addons/meioguildrace) | [Meio Notes](https://addons.wago.io/addons/meionotes) | [Meio Quests](https://addons.wago.io/addons/meioquests) | [Meio Rares](https://addons.wago.io/addons/meiorares) | [Meio Rolls](https://addons.wago.io/addons/meiorolls)
+[Meio Trainer Compare](https://www.curseforge.com/wow/addons/trainercompare) | [Meio Next Stop](https://www.curseforge.com/wow/addons/leavebutton) | [Meio Auto Rank](https://www.curseforge.com/wow/addons/meio-autorank) | [Meio Meter Hover](https://www.curseforge.com/wow/addons/meterhover) | [Meio Map](https://addons.wago.io/addons/meiomap) | [Meio DPS](https://addons.wago.io/addons/meiodps) | [Meio Nameplates](https://addons.wago.io/addons/meioplates) | [Meio Hub](https://addons.wago.io/addons/meiohub) | [Meio Pets](https://addons.wago.io/addons/meiopets) | [Meio Stats](https://addons.wago.io/addons/meiostats) | [Meio Bags](https://addons.wago.io/addons/meiobags) | [Meio Fixes](https://addons.wago.io/addons/meiofixes) | [Meio Flight Times](https://addons.wago.io/addons/meioflighttimes) | [Meio Tooltips](https://addons.wago.io/addons/meiotooltipfold) | [Meio Autorun](https://addons.wago.io/addons/meioautorunturn) | [Meio Mail](https://addons.wago.io/addons/meiomail) | [Meio QoL](https://addons.wago.io/addons/meioqol) | [Meio TSM Browse](https://addons.wago.io/addons/tsmbrowse) | [Meio Shards](https://addons.wago.io/addons/meioshards) | [Meionomics](https://www.curseforge.com/wow/addons/meionomics) | [Meio Spike Check](https://addons.wago.io/addons/meiospikecheck) | [Meio BiS Extras](https://addons.wago.io/addons/meiobisextras) | [Meio Buff Thanks](https://addons.wago.io/addons/meiobuffthanks) | [Meio Flare Fixes](https://addons.wago.io/addons/meioflarefixes) | [Meio Flare Questie](https://addons.wago.io/addons/meioflarequestie) | [Meio Deaths](https://addons.wago.io/addons/meiodeaths) | [Meio Ding](https://addons.wago.io/addons/meioding) | [Meio Dungeons](https://addons.wago.io/addons/meiodungeons) | [Meio Errors](https://addons.wago.io/addons/meioerrors) | [Meio Escort](https://addons.wago.io/addons/meioescort) | [Meio Guild Race](https://addons.wago.io/addons/meioguildrace) | [Meio Quests](https://addons.wago.io/addons/meioquests) | [Meio Rares](https://addons.wago.io/addons/meiorares) | [Meio Rolls](https://addons.wago.io/addons/meiorolls)
 
 ## Licence
 

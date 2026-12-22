@@ -1,6 +1,6 @@
 {
   "title": "Meio Alts",
-  "summary": "Which alt to play next: rested XP (Well Rested counted), gold and mail for each.",
+  "summary": "See each alt's raid lockouts, rested XP, gold and mail in one list by the Esc menu.",
   "cfCategory": "Bags & Inventory",
   "cfExtra": [
     "Mail",
@@ -16,6 +16,11 @@
       "file": "before-after.png",
       "title": "Before and after",
       "description": "The Esc game menu alone, then every character listed beside it, one hovered: Well Rested counted, rested XP full in 3d 18h, Legacy points to spend"
+    },
+    {
+      "file": "raids.png",
+      "title": "Raid lockouts",
+      "description": "Which raids each character is saved to; on hover the bosses down, raid ID and reset. Off by default: turn it on with /alts show raids"
     },
     {
       "file": "tooltip.png",
